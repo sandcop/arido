@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Árido — Café de especialidad del norte de Chile</title>
 <meta name="description" content="Árido, tostaduría de café de especialidad en Antofagasta. Cafés de Perú, Bolivia, Brasil, Colombia y Costa Rica con despacho a todo Chile.">
-<meta name="theme-color" content="#460c6e">
+<meta name="theme-color" content="#330850">
 <link rel="canonical" href="https://sandcop.github.io/arido/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
@@ -17,10 +17,6 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<!-- Perfil del equipo, antes del primer pintado. En telefonos modestos (4 nucleos o menos,
-     4 GB o menos de memoria) o con "ahorro de datos", la web baja la resolucion de sus
-     lienzos animados y apaga adornos caros. El CSS lo lee en <html class="gama-baja">;
-     los scripts, en window.ARIDO. -->
 <script>
 (function(){
   var n = navigator, c = n.connection || {};
@@ -31,19 +27,86 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Una serif editorial (Newsreader) y una sans contemporanea (Manrope): nada mas.
-     Se cargan SIN bloquear el primer pintado: la pagina aparece al tiro con las fuentes
-     de respaldo (ajustadas a sus mismas medidas en styles.css) y las cambia al llegar. -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&family=Manrope:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&family=Manrope:wght@400;500;600;700;800&display=swap"></noscript>
-
-<!-- ?v= fuerza a recargar css y js al publicar: sin el, el navegador
-     reutiliza la copia en cache y se sigue viendo la version anterior. -->
-<link rel="stylesheet" href="styles.css?v=202610231800">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Manrope:wght@400..800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Manrope:wght@400..800&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css?v=202611280900">
+<link rel="stylesheet" href="cookies.css?v=202611270100">
 </head>
 <body>
+<link rel="preload" as="image" href="assets/grano-curva.webp" fetchpriority="high">
+<style>
+  .pre{ position:fixed; inset:0; z-index:300; display:none; place-items:center; background:#F5EAD8; }
+  .pre-on .pre{ display:grid; opacity:0; animation:preIn .3s ease .5s forwards; }
+  .pre-in{ display:flex; flex-direction:column; align-items:center; gap:34px; transition:transform .45s cubic-bezier(.5,0,.75,0), opacity .45s ease; }
+  .pre-grano{ position:relative; isolation:isolate; width:112px; height:110px;
+    background:#2a1b12 url('assets/grano-curva.webp') center / contain no-repeat;
+    -webkit-mask:url('assets/grano-curva.webp') center / contain no-repeat; mask:url('assets/grano-curva.webp') center / contain no-repeat;
+    filter:brightness(var(--lift, 2.4)) saturate(var(--sat, .55)); }
+  .pre-grano{ opacity:0; transition:opacity .3s ease; }
+  .pre.con-grano .pre-grano{ opacity:1; }
+  .pre-grano::before, .pre-grano::after{ content:''; position:absolute; inset:0; }
+  .pre-grano::before{ background:var(--phase, #A9AC8E); mix-blend-mode:color; }
+  .pre-grano::after{ background:#000; opacity:var(--shade, 0); mix-blend-mode:multiply; }
+  .pre-linea{ width:140px; height:2px; border-radius:2px; background:rgb(34 26 21 / .14); overflow:hidden; }
+  .pre-linea i{ display:block; width:100%; height:100%; background:#E4611E; transform-origin:left; transform:scaleX(0); }
+  .pre.is-fuera .pre-in{ transform:scale(.2) rotate(40deg); opacity:0; }
+  .pre.is-fuera{ animation:none; opacity:1; transition:opacity .45s ease .25s; }
+  .pre.is-fuera.is-ido{ opacity:0; }
+  @keyframes preIn{ to{ opacity:1; } }
+  @media (prefers-reduced-motion: reduce){ .pre-in, .pre.is-fuera{ transition:opacity .3s ease; } .pre.is-fuera .pre-in{ transform:none; } }
+</style>
+<div class="pre" id="pre" aria-hidden="true"><div class="pre-in"><div class="pre-grano"></div><div class="pre-linea"><i></i></div></div></div>
+<script>
+(function(){
+  var pre = document.getElementById('pre'), raiz = document.documentElement;
+  // ?preloader en la dirección lo muestra siempre (para revisarlo con conexión rápida)
+  var forzar = /[?&]preloader/.test(location.search);
+  var visto = false; try{ visto = !forzar && sessionStorage.getItem('arido_pre') === '1'; }catch(e){}
+  if(visto){ pre.parentNode.removeChild(pre); return; }
+  raiz.classList.add('pre-on');
+  if(forzar) pre.style.animationDelay = '0s';
+  var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var grano = pre.querySelector('.pre-grano'), linea = pre.querySelector('.pre-linea i');
+  var C = [['#A9AC8E',0,2.4,.55],['#BDB385',0,2.3,.62],['#D2B680',0,2.2,.6],['#A36F47',0,1.18,.85],['#7A4A2C',.06,.98,.95],['#62391F',.14,.88,1],['#4A2A18',.24,.8,1]];
+  function hex(h, k){ return parseInt(h.slice(1 + k * 2, 3 + k * 2), 16); }
+  function pintar(p){
+    var x = p * (C.length - 1), k = Math.min(C.length - 2, Math.floor(x)), u = x - k, A = C[k], B = C[k + 1];
+    var col = [0, 1, 2].map(function(j){ return Math.round(hex(A[0], j) + (hex(B[0], j) - hex(A[0], j)) * u); });
+    grano.style.setProperty('--phase', 'rgb(' + col.join(',') + ')');
+    ['--shade', '--lift', '--sat'].forEach(function(v, j){ grano.style.setProperty(v, (A[j + 1] + (B[j + 1] - A[j + 1]) * u).toFixed(3)); });
+    grano.style.transform = reducido ? '' : 'rotate(' + (p * 120 - 30).toFixed(1) + 'deg)';
+    linea.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+  }
+  var t0 = performance.now(), p = 0, cargada = false, desde = 0, pDesde = 0, dur = 650, raf;
+  // el tueste parte cuando la imagen del grano ya llegó (con conexión lenta tarda un poco)
+  var tGrano = null, img = new Image();
+  img.onload = img.onerror = function(){ tGrano = performance.now(); pre.classList.add("con-grano"); };
+  img.src = "assets/grano-curva.webp";
+  function quitar(){ raiz.classList.remove('pre-on'); if(pre.parentNode) pre.parentNode.removeChild(pre); try{ sessionStorage.setItem('arido_pre', '1'); }catch(e){} }
+  function salir(){
+    pre.classList.add('is-fuera');
+    requestAnimationFrame(function(){ pre.classList.add('is-ido'); });
+    setTimeout(quitar, 800);
+  }
+  function cuadro(t){
+    var e = tGrano ? t - tGrano : 0;
+    if(reducido){ p = cargada ? 1 : .999; }
+    else if(!cargada){ p = .8 * (1 - Math.exp(-Math.max(0, e) / 1800)); }   // arranca verde al aparecer
+    else { var u = Math.min(1, (t - desde) / dur); p = pDesde + (1 - pDesde) * (1 - Math.pow(1 - u, 3)); }
+    pintar(p);
+    if(cargada && p >= 1){ salir(); return; }
+    raf = requestAnimationFrame(cuadro);
+  }
+  pintar(reducido ? .999 : 0);
+  raf = requestAnimationFrame(cuadro);
+  window.addEventListener('load', function(){
+    if(!forzar && performance.now() - t0 < 500){ cancelAnimationFrame(raf); quitar(); return; }   // cargó rápido: nunca se vio
+    cargada = true; desde = performance.now(); pDesde = p;
+    dur = Math.max(650, (tGrano || desde) + (forzar ? 2200 : 1500) - desde);   // ya visible: el tueste completo dura al menos 1,5 s
+  });
+})();
+</script>
 <a class="skip-link" href="#main">Saltar al contenido</a>
-
 <nav id="nav">
   <div class="nav-pill">
     <a href="#top" class="nav-brand">
@@ -53,17 +116,14 @@
     <div class="nav-links">
       <a href="#nosotros">Lo que somos</a>
       <a href="#coffeeTypes">Conoce nuestros cafés</a>
+      <a href="#roastStage" class="nav-extra">El tueste</a>
+      <a href="#especial" class="nav-extra">Pide tu muestra</a>
       <a href="#contacto">Contáctanos</a>
     </div>
     <a href="#tueste" class="btn btn-accent nav-cta">Comprar café</a>
     <button class="burger" id="burgerBtn" aria-label="Abrir menú" aria-controls="mobileMenu">☰</button>
   </div>
 </nav>
-
-<!-- Menu movil (solo bajo 760px, donde aparece la hamburguesa). Se abre con una curva que
-     barre la pantalla (#menuOverlay) y tiene de fondo el cielo del hero: estrellas, luna y
-     destellos al azar de las constelaciones de la fauna (#mmSparks). La abre main.js y los
-     destellos los dibuja menu-destellos.js. -->
 <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menú">
   <div class="mm-bg" aria-hidden="true">
     <div class="mm-stars"></div>
@@ -80,18 +140,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <!-- Contáctanos va siempre al final (apunta al footer de la página). -->
     <div class="mm-links" role="navigation" aria-label="Secciones">
       <a href="#nosotros" class="mm-item mm-anim" style="--i:1"><span class="mm-num">01</span><span class="mm-label">Lo que somos</span></a>
       <a href="#coffeeTypes" class="mm-item mm-anim" style="--i:2"><span class="mm-num">02</span><span class="mm-label">Conoce nuestros cafés</span></a>
       <a href="#roastStage" class="mm-item mm-anim" style="--i:3"><span class="mm-num">03</span><span class="mm-label">El tueste</span></a>
-      <a href="#especial" class="mm-item mm-anim" style="--i:4"><span class="mm-num">04</span><span class="mm-label">Eventos</span></a>
+      <a href="#especial" class="mm-item mm-anim" style="--i:4"><span class="mm-num">04</span><span class="mm-label">Pide tu muestra</span></a>
       <a href="#contacto" class="mm-item mm-anim" style="--i:5"><span class="mm-num">05</span><span class="mm-label">Contáctanos</span></a>
     </div>
     <div class="mm-actions mm-anim" style="--i:6">
       <a href="#tueste" class="btn btn-accent mm-cta">Comprar café</a>
     </div>
-    <!-- Mini footer: contacto directo y redes. -->
     <div class="mm-footer mm-anim" style="--i:7">
       <div class="mm-contact">
         <a href="https://wa.me/56972497925" target="_blank" rel="noopener">+56 9 7249 7925</a>
@@ -120,106 +178,54 @@
   </defs>
   <path fill="url(#mmOverlayGrad)" d="M 0 100 V 100 Q 50 100 100 100 V 100 z"/>
 </svg>
-
-<!-- Sky stage: the desert scene is a child of this wrapper, not of #nosotros, so the
-     sky and the moon start at the very top of the page and the scene descends into the
-     second section. The terrain still lands on the wrapper's bottom edge, which is the
-     bottom of #nosotros — so the horizon sits exactly where it did before. -->
 <main id="main">
 <div class="sky-stage" id="skyStage">
-
   <div class="desert" id="desert" aria-hidden="true">
     <div class="desert-layer d-sky"   data-anchor="stage" data-parallax="0"></div>
-    <!-- Cielo cosmico animado: estrellas que titilan, destellos y estrellas fugaces (cosmic-sky.js). -->
     <canvas class="cosmic-sky" id="cosmicSky" aria-hidden="true"></canvas>
-    <!-- The moon keeps 80% of the scroll: it hangs in the sky the whole way down while
-         sinking towards the mesas, which paint after it and hide it at the end. -->
     <div class="desert-layer d-sun"   data-anchor="stage" data-parallax="0.80"></div>
-    <!-- Siluetas sobre las mesetas: van DENTRO de cada cordillera para heredar su parallax
-         y su crecimiento. --x es la posicion en el ancho, --y la altura de la cresta en ese
-         punto (fraccion de --ridge, medida sobre el SVG) y --c el color de la cresta, asi la
-         silueta se lee como parte de la montana recortada contra el cielo. -->
     <div class="desert-layer d-far"   data-parallax="0.13"  data-in="0"    data-span="0.72">
-      <i class="sil sil-movil-no" style="--img:url('assets/siluetas/jardin.png');       --ar:394/360; --x:18%;   --y:.230; --h:.085; --c:#e9915f"></i>
-      <i class="sil" style="--img:url('assets/siluetas/cactus-alto.png');  --ar:270/360; --x:34.5%; --y:.237; --h:.115; --c:#e9905f"></i>
-      <i class="sil sil-movil-no" style="--img:url('assets/siluetas/cactus-flor.png');  --ar:273/360; --x:37.4%; --y:.237; --h:.085; --c:#e9905f"></i>
-      <!-- Sobre las mesetas solo la vizcacha; la vicuna baja al primer plano (ver .cast-vicuna). -->
-      <i class="sil sil-fauna" style="--img:url('assets/siluetas/vizcacha.png'); --ar:345/384; --x:45.6%; --y:.150; --h:.095; --c:#f09c66"></i>
-      <i class="sil" style="--img:url('assets/siluetas/cactus-rocas.png'); --ar:337/360; --x:92.6%; --y:.005; --h:.10;  --c:#fcae70"></i>
+      <i class="sil sil-movil-no" style="--img:url('assets/siluetas/jardin.webp');       --ar:394/360; --x:18%;   --y:.230; --h:.085; --c:#e9915f"></i>
+      <i class="sil" style="--img:url('assets/siluetas/cactus-alto.webp');  --ar:270/360; --x:34.5%; --y:.237; --h:.115; --c:#e9905f"></i>
+      <i class="sil sil-movil-no" style="--img:url('assets/siluetas/cactus-flor.webp');  --ar:273/360; --x:37.4%; --y:.237; --h:.085; --c:#e9905f"></i>
+      <i class="sil sil-fauna" style="--img:url('assets/siluetas/vizcacha.webp'); --ar:345/384; --x:45.6%; --y:.150; --h:.095; --c:#f09c66"></i>
+      <i class="sil" style="--img:url('assets/siluetas/cactus-rocas.webp'); --ar:337/360; --x:92.6%; --y:.005; --h:.10;  --c:#fcae70"></i>
     </div>
     <div class="desert-layer d-mid"   data-parallax="0.09"  data-in="0.08" data-span="0.72"></div>
-    <!-- The near dunes now rise BEFORE the mid-distance pair. Those two stand on the
-         crest with their feet just behind it, and the dunes are what hides the cut: if the
-         cacti grew first they would spend a moment rooted in open sky. Paint order is
-         unchanged — the dunes still come after them in the DOM, which is what does the
-         hiding. -->
     <div class="desert-layer d-near"  data-rise="slide" data-parallax="0"     data-in="0.22" data-span="0.55"></div>
     <div class="desert-layer d-c5 desert-cactus" data-parallax="0"     data-in="0.30" data-span="0.34"></div>
     <div class="desert-layer d-c4 desert-cactus" data-parallax="0"     data-in="0.32" data-span="0.34"></div>
     <div class="desert-layer d-c2 desert-cactus" data-parallax="-0.08" data-in="0.30" data-span="0.34"></div>
     <div class="desert-layer d-c1 desert-cactus" data-parallax="-0.07" data-in="0.34" data-span="0.34"></div>
     <div class="desert-layer d-c3 desert-cactus" data-parallax="-0.05" data-in="0.38" data-span="0.34"></div>
-
-    <!-- Primer plano (assets/peru): rocas, la vicuna y el zorro en silueta, y el viento
-         de arena. Brota cuando las dunas terminan de subir y el zorro juega a esconderse. Lo anima desert-life.js.
-         Cada .cast lleva la entrada (CSS) y su .toon el vaiven (JS), para que las dos
-         transformaciones no se pisen. El zorro es una silueta completa del color del suelo:
-         al esconderse se hunde en la duna y desaparece sin dejar corte. -->
     <div class="desert-cast" id="desertCast">
       <canvas class="desert-dust" id="desertDust"></canvas>
-      <div class="cast cast-roca"   style="--d:0s"><img src="assets/peru/roca.webp"           alt="" loading="lazy" decoding="async"></div>
-      <!-- Vicuna: silueta grande del color del suelo, como el zorro (sin cactus verdes). -->
-      <div class="cast cast-vicuna" style="--d:.2s"><i class="vic-sil" style="--img:url('assets/siluetas/vicuna-perfil.png')"></i></div>
-      <div class="cast-fox" id="foxBox"><i class="fox-sil" style="--img:url('assets/siluetas/zorro-culpeo.png')"></i></div>
-      <div class="cast cast-rocas cast-espejo" style="--d:.08s"><img src="assets/peru/roca.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="cast cast-roca"   style="--d:0s"><img src="assets/peru/roca.webp" srcset="assets/peru/roca-movil.webp 460w, assets/peru/roca.webp 760w" sizes="(max-width: 760px) 124px, (max-width: 1000px) 190px, 19vw" alt="" loading="lazy" decoding="async"></div>
+      <div class="cast cast-vicuna" style="--d:.2s"><i class="vic-sil" style="--img:url('assets/siluetas/vicuna-perfil.webp')"></i></div>
+      <div class="cast-fox" id="foxBox"><i class="fox-sil" style="--img:url('assets/siluetas/zorro-culpeo.webp')"></i></div>
+      <div class="cast cast-rocas cast-espejo" style="--d:.08s"><img src="assets/peru/roca.webp" srcset="assets/peru/roca-movil.webp 460w, assets/peru/roca.webp 760w" sizes="(max-width: 760px) 150px, (max-width: 1000px) 220px, 22vw" alt="" loading="lazy" decoding="async"></div>
     </div>
   </div>
-
   <header class="hero" id="top">
     <div class="hero-inner">
-      <span class="hero-kicker">Antofagasta, Chile</span>
       <h1><span class="hero-l1">Árido es Norte</span><br><em class="hero-l2">y el Norte es Fauna y Café.</em></h1>
       <p class="hero-sub">En el desierto más <strong>árido</strong> del mundo la vida florece a través de su indómita fauna.<br><br>Nuestros sentidos despiertan con el aroma y el sabor de los granos de café que tostamos con el fuego interior del norte grande chileno.</p>
       <span class="cta-wrap" id="ctaWrap">
-        <!-- Dos cactus sentados detras del boton, asomados por el borde de arriba. -->
         <span class="cta-toon cta-toon-l" aria-hidden="true"><span class="toon" data-hop="1"><img src="assets/peru/cactus-alto.webp" alt="" decoding="async"></span></span>
         <span class="cta-toon cta-toon-r" aria-hidden="true"><span class="toon" data-hop="1"><img src="assets/peru/cactus-flor.webp" alt="" decoding="async"></span></span>
-        <a href="#tueste" class="hero-cta" aria-label="Descubre nuestros cafés"><span class="cta-border" aria-hidden="true"></span><span class="cta-roll" aria-hidden="true"><span class="cta-roll-a">Descubre</span><span class="cta-roll-b">Nuestros cafés</span></span></a>
+        <a href="#tueste" class="hero-cta" aria-label="Descubre nuestros cafés"><span class="cta-border" aria-hidden="true"></span><span class="cta-roll" aria-hidden="true"><span class="cta-roll-a">Descubre nuestros cafés</span><span class="cta-roll-b">Elige un origen</span></span></a>
       </span>
-      <!-- Lugar de las constelaciones del hero en pantallas angostas (las pone constellations.js).
-           Va en el HTML para que su espacio exista desde el primer pintado y el hero no salte. -->
       <div class="const-band const-band--hero"><div class="const-band-grid"></div></div>
     </div>
   </header>
-
 <section class="section-alt" id="nosotros">
-  <!-- Desert sunset scene. Layers are background-images on divs, never inline SVG:
-       the 11 source files reuse the same internal class names (.cls-1) and gradient
-       ids, so inlining them would collide and break the gradients. -->
-  <!-- data-parallax is lag, not depth: a positive value holds the layer back against the
-       scroll so it reads as further away, and a negative one runs it ahead of the scroll
-       so it reads as nearer. The stars therefore take the largest value and the near
-       dunes sit at 0 — they are the ground line, and holding them still keeps the horizon
-       welded to the table. The sky is exempt because a bare gradient shows no motion. -->
-  <!-- data-in / data-span place each layer's entrance along the TERRAIN's own clock (0-1),
-       which runs as the horizon crosses the lower three quarters of the screen — not along
-       the section's scroll. See desert-scene.js. The scene builds back to front and the
-       foreground cacti sprout at clearly separated moments rather than together.
-       data-parallax is lag, not depth: positive holds a layer back against the scroll so
-       it reads as further away, negative runs it ahead so it reads as nearer. The near
-       dunes stay at 0 — they are the ground line, and holding them still keeps the
-       horizon welded to the table. The sky is exempt; a bare gradient shows no motion. -->
-  
   <div class="container">
-    <!-- Manifiesto: sin paneles, directo sobre el cielo. Textos originales, sin cambios. -->
     <header class="ori-head reveal">
       <div class="eyebrow">Nuestro origen</div>
       <h2>El espíritu del desierto <em>en cada grano.</em></h2>
       <p class="ori-lead">Árido nace de la templanza del desierto y la resistencia del alma nortina. Así como la <strong>vicuña</strong> recorre las alturas del altiplano y el <strong>zorro</strong> del desierto desafía la inmensidad, nuestros granos expresan el carácter del norte chileno en cada taza.</p>
     </header>
-
     <div class="about-grid ori-body">
-      <!-- La frase original, repartida en tres estrellas unidas por una linea. -->
       <ol class="ori-path reveal">
         <li>
           <svg class="ori-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L14.6 9.4 L24 12 L14.6 14.6 L12 24 L9.4 14.6 L0 12 L9.4 9.4 Z"/></svg>
@@ -234,160 +240,86 @@
           <p>y la <strong>parina</strong> prueba con recelo y cuidado cada lote para asegurar el mejor sabor.</p>
         </li>
       </ol>
-
       <p class="ori-sky reveal">Árido representa la herencia ancestral y la conexión con la vida del desierto. Nuestros valores se ven representados por la fauna del norte chileno.</p>
-
-      <!-- Datos en una sola linea, separados por filetes. data-count lo anima main.js. -->
-      <dl class="ori-facts reveal">
-        <div class="ori-fact">
-          <dt class="num" data-count="3">0</dt>
-          <dd>Tipos de café <br>según su complejidad</dd>
-        </div>
-        <div class="ori-fact">
-          <dt class="num" data-count="16">0</dt>
-          <dd>Regiones de Chile <br>Llegamos a todo Chile por BluExpress</dd>
-        </div>
-        <div class="ori-fact">
-          <dt class="ori-fact-word"><small>Llegamos a</small>Todo Chile</dt>
-          <dd>De Arica a Magallanes.</dd>
-        </div>
-      </dl>
     </div>
   </div>
 </section>
-</div><!-- /sky-stage -->
-
-<!-- ============================================================================
-     EL TUESTE — experiencia interactiva de producto.
-     Tres bloques apilados en el flujo normal:
-       1. .roast-stage   -> narrativa del tueste (siempre visible)
-       2. .coffee-grid   -> grilla de bolsas, siempre visible (carrusel en móvil)
-       3. .product-stage -> detalle del café elegido (se revela al hacer clic
-                             en una bolsa de la grilla)
-     Los datos de los cinco cafés viven en roast-experience.js, en la constante
-     COFFEES. Nada de esta información se escribe a mano en el HTML.
-     ============================================================================ -->
+</div>
 <section id="tueste">
-
   <div class="container">
-
-    <!-- Nuestros cafés: primero las bolsas (lo que se compra) y despues los tres tipos,
-         que filtran la grilla, con el video que los explica. -->
     <div class="coffee-types reveal" id="coffeeTypes">
       <div class="coffee-types-head">
         <h2>Nuestros cafés</h2>
       </div>
-      <div class="catalog-tools"><span>Elige un origen y conoce sus notas</span></div>
-      <!-- Filtro por tipo: chips discretos sobre las bolsas. "¿Qué es cada tipo?" despliega la
-           explicacion y el video. El tipo de cada cafe sale de su dato "Tipo" (roast-experience.js). -->
+      <div class="catalog-tools"><span>Explora nuestras colecciones y encuentra un café con las notas que te gustan.</span></div>
       <div class="type-filter">
         <div class="type-filter-bar">
-          <span class="type-filter-label" id="typeFilterLabel">Filtrar por tipo</span>
-          <div class="type-chips" role="group" aria-labelledby="typeFilterLabel">  <!-- sin "Todos": volver a tocar el chip activo quita el filtro -->
-            <button type="button" class="type-chip" data-tipo="1" aria-pressed="false">Tipo 1</button>
-            <button type="button" class="type-chip" data-tipo="2" aria-pressed="false">Tipo 2</button>
-            <button type="button" class="type-chip" data-tipo="3" aria-pressed="false">Tipo 3</button>
+          <span class="type-filter-label" id="colFilterLabel">Colección</span>
+          <div class="type-chips" role="group" aria-labelledby="colFilterLabel">
+            <button type="button" class="type-chip" data-col="" aria-pressed="true">Todos los cafés</button>
+            <button type="button" class="type-chip" data-col="esencia" aria-pressed="false">Esencia Árida · Bolsas</button>
+            <button type="button" class="type-chip" data-col="oasis" aria-pressed="false">Oasis Experimental · Frascos</button>
           </div>
         </div>
-        <!-- Debajo de los chips: explicacion de cada tipo y video. Desplegable, cerrado por defecto. -->
+        <div class="type-filter-bar">
+          <span class="type-filter-label" id="notaFilterLabel">Notas en taza</span>
+          <div class="type-chips" role="group" aria-labelledby="notaFilterLabel">
+            <button type="button" class="type-chip" data-nota="" aria-pressed="true">Todas las notas</button>
+            <button type="button" class="type-chip" data-nota="dulces" aria-pressed="false">Dulces</button>
+            <button type="button" class="type-chip" data-nota="frutales" aria-pressed="false">Frutales</button>
+            <button type="button" class="type-chip" data-nota="florales" aria-pressed="false">Florales</button>
+          </div>
+        </div>
         <details class="type-info">
-          <summary>¿Qué es cada tipo? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <summary>¿Qué son las notas en taza? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div class="type-info-panel">
-            <p class="type-info-intro">Catalogamos nuestros cafés en función de su complejidad aromática, calidad de procesos y exclusividad del grano. Por lo que segmentamos nuestros granos en 3 tipos.</p>
-            <dl class="type-info-grid">
-              <div>
-                <dt>Tipo 1</dt>
-                <dd><span>Orígenes</span>Brasil, Perú, Bolivia, Honduras, Colombia</dd>
-                <dd><span>Proceso</span>Lavado</dd>
-                <dd><span>Ideal para</span>Espresso, bebidas con leche</dd>
-              </div>
-              <div>
-                <dt>Tipo 2</dt>
-                <dd><span>Orígenes</span>Perú, Colombia, México, Bolivia</dd>
-                <dd><span>Proceso</span>Natural o Lavado con fermentación controlada</dd>
-                <dd><span>Ideal para</span>Espresso y Filtrado</dd>
-              </div>
-              <div>
-                <dt>Tipo 3</dt>
-                <dd class="type-info-note">Cafés excepcionales o con procesos experimentales.</dd>
-                <dd><span>Orígenes</span>Colombia, Perú</dd>
-                <dd><span>Ideal para</span>Filtrados</dd>
-              </div>
-            </dl>
-            <!-- Mientras no exista el enlace del reel, lleva al perfil de Instagram. -->
-            <a class="type-info-video" href="https://www.instagram.com/cafearido/" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
-              Mira el video: ¿qué es un café tipo 1, tipo 2 y tipo 3?
-            </a>
+            <p class="type-info-intro">Son los aromas y sabores que el café recuerda al probarlo. En esta colección encontrarás notas dulces como miel o panela, frutales como durazno o arándano, y florales como jazmín. Un mismo café puede reunir varias.</p>
           </div>
         </details>
         <p class="type-filter-status" id="coffeeTypesStatus" role="status" hidden><span id="coffeeTypesStatusText"></span></p>
       </div>
     </div>
-
-    <!-- Grilla de cafés: siempre visible. Un clic en una bolsa revela el
-         detalle de ese café en el popup #productStage (vive fuera de esta
-         sección, ver justo debajo de </section>). -->
+    <section class="cv" id="coffeeShowcase" aria-label="Vitrina de cafés"></section>
     <div class="coffee-grid reveal" id="coffeeGrid">
       <div class="coffee-grid-track" id="coffeeGridTrack"></div>
-      <p class="coffee-grid-empty" id="coffeeGridEmpty" hidden>Por ahora no tenemos cafés de este tipo disponibles.</p>
-      <!-- Indicador del carrusel (solo movil y tablet): se navega deslizando; esto solo marca la posicion. -->
-      <p class="catalog-hint">Desliza para explorar los orígenes · Toca un café para ver su ficha</p>
+      <div class="coffee-grid-empty" id="coffeeGridEmpty" hidden>
+        <p>No hay cafés con esta combinación</p>
+        <div class="coffee-grid-empty-actions">
+          <button type="button" class="coffee-grid-empty-all" id="coffeeGridEmptyAll">Ver todos los cafés</button>
+        </div>
+      </div>
+      <p class="catalog-hint">Desliza para explorar los cafés · Toca un café para ver su ficha</p>
       <div class="coffee-grid-nav">
-        <span class="cg-count" aria-live="polite"><span id="cgNow">01</span> <span class="cg-sep">/</span> <span id="cgTotal">05</span></span>
+        <span class="cg-count" aria-live="polite"><span id="cgNow">01</span> <span class="cg-sep">/</span> <span id="cgTotal">09</span></span>
         <span class="cg-bar" aria-hidden="true"><i id="cgBar"></i></span>
       </div>
     </div>
-
-    <!-- ---------- DE GRANO A TAZA: NARRATIVA DEL TUESTE ---------- -->
     <div class="roast-stage roast-after" id="roastStage">
-      <!-- Titulo a la izquierda, curva de tostado a la derecha. -->
-      <div class="roast-intro">
-      <div class="section-head reveal">
-        <div class="eyebrow">El tueste</div>
+      <div class="tc-pista" id="tuesteCurva">
+        <div class="section-head tc-cabeza reveal">
         <h2>Tostamos en Antofagasta, con ciencia y consciencia.</h2>
         <p>Nos aseguramos de mantener altos estándares de calidad en nuestra materia prima, tostamos midiendo cada parámetro cuidadosamente y catamos cada batch para ajustar con precisión sus curvas de tueste. Desde la recepción del grano verde hasta el empaquetado final, cuidamos el café como quien conoce el clima extremo de nuestra tierra. Así transformamos la energía del grano en una taza balanceada, limpia y con la personalidad única del norte de Chile.</p>
       </div>
-
-      <!-- Curva de tostado: se dibuja sola al entrar en pantalla (roast-curve.js). -->
-      <div class="roast" data-duration="8.5" role="figure" aria-label="Curva de tostado de café">
-        <div class="roast__inner">
-          <svg viewBox="0 0 1000 540" role="img" aria-label="Curva de tostado: Grano Verde, Turning Point, Secado, Maillard, Primer Crack, Desarrollo, Café Tostado">
-            <line x1="80" y1="100" x2="960" y2="100" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round" opacity=".7"/>
-            <line x1="80" y1="56" x2="80" y2="480" stroke="var(--axis)" stroke-width="2" stroke-linecap="round"/>
-            <line x1="80" y1="480" x2="960" y2="480" stroke="var(--rule)" stroke-width="1.5" stroke-linecap="round"/>
-            <text class="axis" x="80" y="40">TEMP</text>
-            <text class="axis" x="960" y="514" text-anchor="end">TIEMPO</text>
-            <text class="zone fade" data-zone="endo" x="376" y="80" text-anchor="middle">REACCIÓN ENDOTÉRMICA</text>
-            <line class="fade" data-zone="exo" x1="671" y1="64" x2="671" y2="480" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round"/>
-            <text class="zone zone--exo fade" data-zone="exo" x="815" y="80" text-anchor="middle">EXOTÉRMICA</text>
-            <path class="roast__curve" fill="none" stroke="var(--curve)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
-              d="M 98 108 C 102 230, 125 340, 160 372 C 190 398, 245 402, 284 378 C 320 356, 355 315, 383 282 C 415 245, 455 210, 495 186 C 545 156, 610 118, 671 107 C 730 98, 840 102, 940 102"/>
-            <g class="roast__hitos"></g>
-            <g class="roast__dot">
-              <circle class="roast__halo" r="14" fill="var(--accent)" opacity=".18"/>
-              <circle r="7" fill="var(--curve)" stroke="var(--bg)" stroke-width="2.5"/>
-            </g>
-          </svg>
-          <ol class="roast__list"></ol>
+        <div class="tc-fija">
+          <div class="tc-lectura" aria-hidden="true">
+            <p class="tc-paso">Fase 1 de 7</p>
+            <p class="tc-nombre">Grano verde</p>
+          </div>
+          <div class="tc-lienzo">
+            <span class="tc-grano-caja" aria-hidden="true"><span class="tc-grano"></span></span>
+            <svg class="tc-curva" viewBox="60 40 920 420" role="img" aria-label="Curva de tostado: Grano verde, Turning point, Secado, Reacción de Maillard, Primer crack, Desarrollo, Café tostado">
+              <line class="tc-eje" x1="671" y1="64" x2="671" y2="440"/>
+              <text class="tc-zona" x="380" y="80" text-anchor="middle">Endotérmica</text>
+              <text class="tc-zona" x="815" y="80" text-anchor="middle">Exotérmica</text>
+              <path class="tc-fondo" d="M 98 108 C 102 230, 125 340, 160 372 C 190 398, 245 402, 284 378 C 320 356, 355 315, 383 282 C 415 245, 455 210, 495 186 C 545 156, 610 118, 671 107 C 730 98, 840 102, 940 102"/>
+              <path class="tc-trazo" d="M 98 108 C 102 230, 125 340, 160 372 C 190 398, 245 402, 284 378 C 320 356, 355 315, 383 282 C 415 245, 455 210, 495 186 C 545 156, 610 118, 671 107 C 730 98, 840 102, 940 102"/>
+              <g class="tc-hitos"></g>
+              <circle class="tc-punto" r="10"/>
+            </svg>
+          </div>
+                    <button type="button" class="tc-pausa" aria-pressed="false" aria-label="Pausar la animación del tueste"><span class="tc-pausa-ico" aria-hidden="true"></span></button>
         </div>
       </div>
-      </div>
-
-      <!-- Secuencia del tueste. El color de cada grano avanza de verde a tostado;
-           es toda la narrativa que hace falta, sin párrafos de relleno. -->
-      <ol class="roast-phases reveal" aria-label="Fases del tueste">
-        <li style="--phase:#A9AC8E; --shade:0; --lift:2.4; --sat:0.55"><span class="phase-bean"></span><span class="phase-name">Grano verde<br>(entrada)</span></li>
-        <li style="--phase:#BDB385; --shade:0; --lift:2.3; --sat:0.62"><span class="phase-bean"></span><span class="phase-name">Turning Point</span></li>
-        <li style="--phase:#D2B680; --shade:0; --lift:2.2; --sat:0.6"><span class="phase-bean"></span><span class="phase-name">Secado</span></li>
-        <li style="--phase:#A36F47; --shade:0; --lift:1.18; --sat:0.85"><span class="phase-bean"></span><span class="phase-name">Reacción de Maillard</span></li>
-        <li style="--phase:#7A4A2C; --shade:0.06; --lift:0.98; --sat:0.95"><span class="phase-bean"></span><span class="phase-name">Primer crack</span></li>
-        <li style="--phase:#62391F; --shade:0.14; --lift:0.88; --sat:1"><span class="phase-bean"></span><span class="phase-name">Desarrollo</span></li>
-        <li style="--phase:#4A2A18; --shade:0.24; --lift:0.8; --sat:1"><span class="phase-bean"></span><span class="phase-name">Café tostado<br>(salida)</span></li>
-      </ol>
-
-      <!-- Lema en bucle: avanza lento hacia la izquierda y se desvanece en los bordes.
-           Dos grupos identicos; al recorrer -50% el segundo ocupa el lugar del primero. -->
       <div class="roast-line reveal">
         <p class="rl-sr">El Norte es Fauna · El Norte es Café · El Norte es Árido</p>
         <div class="rl-track" aria-hidden="true">
@@ -395,10 +327,6 @@
           <div class="rl-set"><span>El Norte es Fauna</span><span class="roast-dot">·</span><span>El Norte es Café</span><span class="roast-dot">·</span><span>El Norte es Árido</span><span class="roast-dot">·</span><span>El Norte es Fauna</span><span class="roast-dot">·</span><span>El Norte es Café</span><span class="roast-dot">·</span><span>El Norte es Árido</span><span class="roast-dot">·</span></div>
         </div>
       </div>
-
-      <!-- Pasos del tueste: roast-carousel.js los muestra como carrusel. La foto de cada paso
-           va en data-foto (ruta) y su descripcion en data-foto-alt; las fotos viven en
-           assets/tueste/ (webp). Sin data-foto se muestra un espacio reservado. -->
       <div class="roast-grid">
         <div class="roast-step reveal" data-foto="assets/tueste/la-tostadora.webp" data-foto-alt="La tostadora de Árido en el taller de tueste, con su tolva, el tambor de enfriado y el panel de control">
           <span class="roast-num">01</span>
@@ -417,26 +345,14 @@
         </div>
       </div>
     </div>
-
   </div>
 </section>
-
-<!-- El velo y el popup cuelgan directamente del <body>, fuera de #tueste: .container
-     lleva position:relative + z-index:1, y eso crea un contexto de apilamiento propio
-     que "atrapaba" a estos dos aunque fueran position:fixed con un z-index mayor —
-     por eso el navbar (z-index:100, tambien fixed) se pintaba por encima. Fuera de
-     #tueste no hay ningun ancestro que pueda hacerles eso. -->
 <div class="quickview-scrim" id="quickviewScrim" hidden></div>
-
 <div class="product-stage" id="productStage" role="dialog" aria-modal="true"
      aria-label="Detalle del café" hidden>
-
   <button type="button" class="prod-back" id="prodBack" aria-label="Cerrar">
     <span aria-hidden="true">&#10005;</span>
   </button>
-
-  <!-- Caja de imagen: aloja la escena con parallax+granos (cafés con render) o la
-       bolsa suelta + granos sueltos (cafés sin render) — solo una a la vez. -->
   <div class="product-scroll" id="productScroll">
   <div class="prod-media">
     <div class="prod-scene" id="prodScene" aria-hidden="true" hidden></div>
@@ -445,41 +361,39 @@
       <div class="prod-pack" id="prodPack"></div>
     </div>
   </div>
-
-  <!-- Halo de color de reserva para los cafés sin render (queda oculto: ver CSS). -->
   <div class="prod-bg" aria-hidden="true">
     <div class="prod-bg-layer" data-slot="a"></div>
     <div class="prod-bg-layer" data-slot="b"></div>
   </div>
-
-  <!-- Columna editorial -->
   <div class="prod-copy" id="prodCopy">
     <span class="prod-origin" id="prodOrigin"></span>
     <h3 class="prod-name" id="prodName"></h3>
-    <p class="prod-subtitle" id="prodSubtitle"></p>
-    <p class="prod-desc" id="prodDesc"></p>
-
-    <ul class="prod-notes" id="prodNotes" aria-label="Notas de cata"></ul>
-
-    <div class="prod-meters" id="prodMeters"></div>
-
-    <dl class="prod-facts" id="prodFacts"></dl>
-
+    <p class="prod-subtitle" id="prodSubtitle" hidden></p>
+    <p class="prod-desc" id="prodDesc" hidden></p>
+    <div class="prod-accs">
+      <details class="prod-acc" name="prod-acc" open>
+        <summary><span class="acc-n" aria-hidden="true">1</span><span class="acc-t">Notas de cata</span></summary>
+        <div class="prod-acc-body"><ul class="prod-notes" id="prodNotes" aria-label="Notas de cata"></ul></div>
+      </details>
+      <details class="prod-acc" name="prod-acc">
+        <summary><span class="acc-n" aria-hidden="true">2</span><span class="acc-t">Perfil en taza</span></summary>
+        <div class="prod-acc-body"><div class="prod-meters" id="prodMeters"></div></div>
+      </details>
+      <details class="prod-acc" name="prod-acc">
+        <summary><span class="acc-n" aria-hidden="true">3</span><span class="acc-t">Datos de origen</span></summary>
+        <div class="prod-acc-body"><dl class="prod-facts" id="prodFacts"></dl></div>
+      </details>
+    </div>
   </div>
   </div>
-  <!-- Barra de compra fija al pie de la ficha: formato + WhatsApp siempre a la vista. -->
   <div class="prod-purchase">
     <span class="purchase-caption">Elige tu formato</span>
-    <!-- Formato: las tres presentaciones reales en las que se vende el café, y "Cápsulas",
-         que solo se muestra en los cafés tipo 1 (lo decide roast-experience.js con `hidden`)
-         y cambia la imagen de la ficha a la escena de cápsulas. -->
     <div class="prod-sizes" role="group" aria-label="Formato">
       <button type="button" class="prod-size is-current" data-size="125 g" aria-pressed="true">125 g</button>
       <button type="button" class="prod-size" data-size="250 g" aria-pressed="false">250 g</button>
       <button type="button" class="prod-size" data-size="1.0 kg" aria-pressed="false">1.0 kg</button>
       <button type="button" class="prod-size prod-size--capsulas" data-size="Cápsulas" aria-pressed="false" hidden>Cápsulas</button>
     </div>
-
     <a class="prod-whatsapp" id="prodWhatsapp" href="https://wa.me/56972497925"
        target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -488,97 +402,100 @@
       <span id="prodWhatsappLabel">Consultar stock por WhatsApp</span>
     </a>
   </div>
-
 </div>
-
-<!-- ============================================================================
-     EVENTOS — ultima seccion: texto a la izquierda y, a la derecha, dos columnas de
-     fotos que se desplazan sin fin (la izquierda sube, la derecha baja) y se desvanecen
-     en los bordes. Todo con CSS, sin JS. (El id sigue siendo #especial por historia.)
-     Las fotos viven en assets/eventos/ (webp). El titulo y el texto aun no estan: van
-     entre corchetes. Para completarlo, cambia el titulo y el texto por los de los
-     eventos (fechas, lugar, como participar).
-     Para cambiar o agregar fotos: cada <div class="esp-tile esp-rXX"> lleva la proporcion
-     de su foto (esp-r45 = 4:5, esp-r34 = 3:4, esp-r23 = 2:3, esp-r11 = 1:1, esp-r43 = 4:3).
-     El segundo grupo de cada columna es copia exacta del primero (aria-hidden): asi el
-     bucle no tiene salto. Un grupo debe medir mas que la galeria; con menos de ~3 fotos
-     por columna habria que repetirlas.
-     ============================================================================ -->
-<section id="especial">
-  <canvas class="sand-layer" id="sandEspecial" aria-hidden="true"></canvas>
-  <!-- Misma banda de oleaje que "Hablemos", más baja: aquí es textura de fondo
-       detrás de las tarjetas, no la protagonista de la sección. -->
-  <canvas class="shore-layer" id="shoreEspecialCanvas" aria-hidden="true"></canvas>
-  <div class="container">
-    <div class="esp-promo">
-      <div class="esp-copy reveal">
-        <div class="eyebrow">Eventos</div>
-        <h2>[TÍTULO DE EVENTOS — PENDIENTE]</h2>
-        <p>[DESCRIPCIÓN DE LOS EVENTOS — FECHAS, LUGAR Y CÓMO PARTICIPAR — PENDIENTE]</p>
-      </div>
-      <!-- Galeria en bucle: decorativa, el contenido real esta en el texto. Cada columna lleva
-           las tres fotos (en distinto orden) y su grupo completo dos veces. -->
-      <div class="esp-gallery reveal" role="img" aria-label="Fotos de los eventos de Árido: catas, café tostado y frascos de granos">
-        <div class="esp-col esp-up">
-          <div class="esp-track">
-          <div class="esp-set">
-            <div class="esp-tile esp-r45"><img src="assets/eventos/eventos-1.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r34"><img src="assets/eventos/eventos-3.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r23"><img src="assets/eventos/eventos-2.webp" alt="" loading="lazy" decoding="async"></div>
-          </div>
-          <div class="esp-set" aria-hidden="true">
-            <div class="esp-tile esp-r45"><img src="assets/eventos/eventos-1.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r34"><img src="assets/eventos/eventos-3.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r23"><img src="assets/eventos/eventos-2.webp" alt="" loading="lazy" decoding="async"></div>
-          </div>
-          </div>
-        </div>
-        <div class="esp-col esp-down">
-          <div class="esp-track">
-          <div class="esp-set">
-            <div class="esp-tile esp-r23"><img src="assets/eventos/eventos-2.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r45"><img src="assets/eventos/eventos-1.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r34"><img src="assets/eventos/eventos-3.webp" alt="" loading="lazy" decoding="async"></div>
-          </div>
-          <div class="esp-set" aria-hidden="true">
-            <div class="esp-tile esp-r23"><img src="assets/eventos/eventos-2.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r45"><img src="assets/eventos/eventos-1.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="esp-tile esp-r34"><img src="assets/eventos/eventos-3.webp" alt="" loading="lazy" decoding="async"></div>
-          </div>
-          </div>
-        </div>
-      </div>
+<section id="preguntas">
+  <div class="container faq">
+    <h2 class="faq-titulo reveal">Preguntas frecuentes</h2>
+    <div class="faq-lista reveal">
+      <details class="faq-item" name="faq">
+        <summary><h3>¿Dónde tuestan el café?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
+        <p>En Antofagasta. Tostamos todas las semanas para que siempre puedas contar con café fresco.</p>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>¿Qué colecciones tienen?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
+        <p>Dos: Esencia Árida, en bolsas, y Oasis Experimental, en frascos.</p>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>¿Qué son las notas en taza?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
+        <p>Son los aromas y sabores que el café recuerda al probarlo. Hay notas dulces como miel o panela, frutales como durazno o arándano, y florales como jazmín. Un mismo café puede reunir varias.</p>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>¿En qué formatos viene?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
+        <p>Las bolsas de Esencia Árida vienen en 125 g, 250 g y 1 kg, y también en cápsulas. Los cafés de Oasis Experimental vienen en frasco.</p>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>¿Cómo hago un pedido?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
+        <p>Escríbenos por <a href="https://wa.me/56972497925" target="_blank" rel="noopener">WhatsApp al +56 9 7249 7925</a>. Ahí confirmamos la disponibilidad, el precio, el formato, el pago y el despacho.</p>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>¿Hacen despachos?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
+        <p>Sí, despachamos a todo Chile. Las condiciones se acuerdan por WhatsApp.</p>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>¿Se puede pagar en el sitio?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
+        <p>No. El sitio es un catálogo: no tiene carrito ni pago en línea.</p>
+      </details>
     </div>
   </div>
 </section>
-
-<!-- La sección "Hablemos" (solo playa, sin texto) se quitó del todo: con la misma
-     playa ya de fondo en "Edición especial" justo arriba, tenerla otra vez aquí
-     -sin nada encima- se leía como una franja repetida sin motivo. El ancla
-     #contacto se mueve al footer, que es donde viven los datos reales de
-     contacto (WhatsApp, email, Instagram) — los enlaces del nav y del propio
-     footer no cambian, siguen apuntando a "#contacto". -->
+<section id="especial">
+  <canvas class="sand-layer" id="sandEspecial" aria-hidden="true"></canvas>
+  <canvas class="shore-layer" id="shoreEspecialCanvas" aria-hidden="true"></canvas>
+  <div class="container">
+    <div class="muestra">
+      <div class="muestra-copy reveal">
+        <h2>¿Nos tomamos un café?</h2>
+        <a class="btn muestra-cta" href="https://wa.me/56972497925?text=Hola%20%C3%81rido%2C%20quiero%20pedir%20mi%20muestra%20de%20caf%C3%A9." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg>Pide tu muestra</a>
+      </div>
+      <img class="muestra-foto reveal" src="assets/muestra/tostadora.webp" alt="Granos de café recién tostados en la bandeja de enfriado de la tostadora" width="1086" height="1448" loading="lazy" decoding="async">
+    </div>
+  </div>
+</section>
 </main>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.79.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29Z"/></symbol></svg>
-
-<!-- WhatsApp siempre a mano: boton flotante abajo a la derecha. Queda bajo el menu y la
-     ficha de producto (z-index menor), que traen su propio boton. -->
 <a class="wa-float" href="https://wa.me/56972497925" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.79.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29Z"/></svg>
   <span class="wa-float-label">Escríbenos</span>
 </a>
-
 <footer id="contacto">
+  <div class="footer-sky" aria-hidden="true"><div class="footer-stars"></div></div>
   <div class="container">
-
-    <div class="footer-follow reveal">
-      <span class="footer-follow-label">Síguenos en</span>
-      <a href="https://www.instagram.com/cafearido/" target="_blank" rel="noopener">Instagram</a>
-      <!-- Iconos propios en vez de emoji: el emoji se pinta distinto (o directamente
-           roto/en blanco y negro) según sistema operativo y navegador — por eso se veía
-           tan desigual. Un solo trazo, mismo color en los tres, coherente con el resto
-           del sitio. -->
+    <div class="footer-sign reveal">
+      <div class="footer-sign-copy">
+        <a href="#top" class="footer-logo" aria-label="Árido, volver al inicio">
+          <img src="assets/navbar-icon.svg" alt="" class="footer-logo-icon" width="36" height="38" loading="lazy">
+          <img src="assets/arido-navbar.svg" alt="" class="footer-logo-word" width="56" height="17" loading="lazy">
+        </a>
+      </div>
+      <div class="footer-whale">
+        <div class="footer-whale-art">
+          <svg viewBox="0 12 100 38" aria-hidden="true" focusable="false">
+            <line x1="4" y1="34" x2="26" y2="28"/><line x1="26" y1="28" x2="60" y2="26"/><line x1="60" y1="26" x2="64" y2="18"/><line x1="64" y1="18" x2="68" y2="26"/><line x1="68" y1="26" x2="84" y2="32"/><line x1="4" y1="34" x2="18" y2="42"/><line x1="18" y1="42" x2="50" y2="44"/><line x1="50" y1="44" x2="84" y2="32"/><line x1="84" y1="32" x2="96" y2="22"/><line x1="84" y1="32" x2="96" y2="42"/>
+            <g class="fw-halo"><circle cx="4" cy="34" r="4.4"/><circle cx="64" cy="18" r="4.4"/><circle cx="96" cy="22" r="6.1"/></g>
+            <circle cx="4" cy="34" r="1.5"/><circle cx="18" cy="42" r="1.1"/><circle cx="26" cy="28" r="1.1"/><circle cx="60" cy="26" r="1.1"/><circle cx="64" cy="18" r="1.5"/><circle cx="68" cy="26" r="1.1"/><circle cx="50" cy="44" r="1.1"/><circle cx="84" cy="32" r="1.1"/><circle cx="96" cy="22" r="2.1"/><circle cx="96" cy="42" r="1.1"/>
+          </svg>
+        </div>
+        <p class="footer-whale-tip"><span class="const-name">Ballena Fin</span> <span class="const-val">Trascendencia</span></p>
+      </div>
+    </div>
+    <div class="footer-cols reveal">
+      <div class="footer-col">
+        <h2 class="footer-col-title">Sitio</h2>
+        <a href="#top">Inicio</a>
+        <a href="#nosotros">Nuestro origen</a>
+        <a href="#coffeeTypes">Nuestros cafés</a>
+        <a href="#roastStage">El tueste</a>
+        <a href="#preguntas">Preguntas frecuentes</a>
+        <a href="#especial">Pide tu muestra</a>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col-title">Contacto directo</h2>
+        <a href="https://wa.me/56972497925" target="_blank" rel="noopener">+56 9 7249 7925</a>
+        <a href="mailto:david@aridocafe.cl">david@aridocafe.cl</a>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col-title">Síguenos</h2>
+        <a href="https://www.instagram.com/cafearido/" target="_blank" rel="noopener">@cafearido en Instagram</a>
       <div class="footer-social">
         <a href="https://www.instagram.com/cafearido/" target="_blank" rel="noopener" aria-label="Instagram">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
@@ -599,59 +516,38 @@
           </svg>
         </a>
       </div>
-    </div>
-
-    <div class="footer-cols reveal">
-      <div class="footer-col">
-        <h4>Sitio</h4>
-        <a href="#top">Inicio</a>
-        <a href="#nosotros">Nuestro origen</a>
-        <a href="#tueste">Nuestros cafés</a>
-        <a href="#contacto">Hablemos</a>
       </div>
       <div class="footer-col">
-        <h4>Contacto directo</h4>
-        <a href="https://wa.me/56972497925" target="_blank" rel="noopener">+56 9 7249 7925</a>
-        <a href="mailto:david@aridocafe.cl">david@aridocafe.cl</a>
-      </div>
-      <!-- Las cuatro paginas de abajo aun no existen -es solo el bloque de enlaces,
-           igual que en la referencia-: quedan sin destino real (href="#") hasta que
-           haya un documento de verdad que enlazar. -->
-      <div class="footer-col">
-        <h4>Legal</h4>
-        <a href="#">Reporte de cadena de suministro</a>
-        <a href="#">Política de privacidad</a>
-        <a href="#">Términos y condiciones</a>
-        <a href="#">Política de cookies</a>
+        <h2 class="footer-col-title">Legal</h2>
+        <a href="privacidad.html">Política de privacidad</a>
+        <a href="cookies.html">Cookies</a>
+        <a href="terminos.html">Términos de uso</a>
+        <button type="button" class="ck-enlace" data-abrir-cookies>Preferencias de cookies</button>
       </div>
     </div>
-
     <div class="footer-bottom">
-      <div class="footer-brand">
-        <span class="brand-mark"><img src="assets/logo-emblem.webp" alt="Árido" width="38" height="38" loading="lazy"></span>
-        <span class="footer-copy">© <span id="year"></span> Árido Coffee Roasters. Un café de culto.</span>
-      </div>
+      <span class="footer-copy">© <span id="year"></span> Árido</span>
+      <span class="footer-copy">Antofagasta, Chile</span>
     </div>
-
   </div>
 </footer>
-
-<script src="main.js?v=202610231200" defer></script>
-
-<script src="desert-scene.js?v=202610200600" defer></script>
+<script src="main.js?v=202611280700" defer></script>
+<script src="cookies.js?v=202611270100" defer></script>
+<script src="desert-scene.js?v=202611260100" defer></script>
 <script src="desert-life.js?v=202610231500" defer></script>
 <script src="cosmic-sky.js?v=202610231500" defer></script>
-<script src="constellations.js?v=202610231600" defer></script>
+<script src="constellations.js?v=202611280100" defer></script>
 <script>
 /* Rendimiento: lo de secciones lejanas (catálogo y ficha de cafés, tueste, playa, destellos
    del menú) se carga cuando el navegador queda libre tras la carga, sin competir con el
    primer pintado. async=false mantiene el orden de la lista. */
 (function(){
   var tarde = [
-    'roast-experience.js?v=202610231200',
-    'menu-destellos.js?v=202610211300',
+    'roast-experience.js?v=202611280900',
+    'vitrina-cafes.js?v=202611280900',
+    'menu-destellos.js?v=202611280100',
     'roast-carousel.js?v=202610201300',
-    'roast-curve.js?v=202610080900',
+    'tueste-curva.js?v=202611270200',
     'sand-effect.js?v=202610231200',
     'shore.js?v=202610231500'
   ];
@@ -670,6 +566,5 @@
   else window.addEventListener('load', cuandoLibre);
 })();
 </script>
-
 </body>
 </html>
