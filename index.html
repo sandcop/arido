@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Manrope:wght@400..800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Manrope:wght@400..800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=202611280900">
+<link rel="stylesheet" href="styles.css?v=202611281500">
 <link rel="stylesheet" href="cookies.css?v=202611270100">
 </head>
 <body>
@@ -115,7 +115,7 @@
     </a>
     <div class="nav-links">
       <a href="#nosotros">Lo que somos</a>
-      <a href="#coffeeTypes">Conoce nuestros cafés</a>
+      <a href="#coffeeShowcase">Conoce nuestros cafés</a>
       <a href="#roastStage" class="nav-extra">El tueste</a>
       <a href="#especial" class="nav-extra">Pide tu muestra</a>
       <a href="#contacto">Contáctanos</a>
@@ -142,7 +142,7 @@
     </div>
     <div class="mm-links" role="navigation" aria-label="Secciones">
       <a href="#nosotros" class="mm-item mm-anim" style="--i:1"><span class="mm-num">01</span><span class="mm-label">Lo que somos</span></a>
-      <a href="#coffeeTypes" class="mm-item mm-anim" style="--i:2"><span class="mm-num">02</span><span class="mm-label">Conoce nuestros cafés</span></a>
+      <a href="#coffeeShowcase" class="mm-item mm-anim" style="--i:2"><span class="mm-num">02</span><span class="mm-label">Conoce nuestros cafés</span></a>
       <a href="#roastStage" class="mm-item mm-anim" style="--i:3"><span class="mm-num">03</span><span class="mm-label">El tueste</span></a>
       <a href="#especial" class="mm-item mm-anim" style="--i:4"><span class="mm-num">04</span><span class="mm-label">Pide tu muestra</span></a>
       <a href="#contacto" class="mm-item mm-anim" style="--i:5"><span class="mm-num">05</span><span class="mm-label">Contáctanos</span></a>
@@ -247,37 +247,7 @@
 </div>
 <section id="tueste">
   <div class="container">
-    <div class="coffee-types reveal" id="coffeeTypes">
-      <div class="coffee-types-head">
-        <h2>Nuestros cafés</h2>
-      </div>
-      <div class="catalog-tools"><span>Explora nuestras colecciones y encuentra un café con las notas que te gustan.</span></div>
-      <div class="type-filter">
-        <div class="type-filter-bar">
-          <span class="type-filter-label" id="colFilterLabel">Colección</span>
-          <div class="type-chips" role="group" aria-labelledby="colFilterLabel">
-            <button type="button" class="type-chip" data-col="" aria-pressed="true">Todos los cafés</button>
-            <button type="button" class="type-chip" data-col="esencia" aria-pressed="false">Esencia Árida · Bolsas</button>
-            <button type="button" class="type-chip" data-col="oasis" aria-pressed="false">Oasis Experimental · Frascos</button>
-          </div>
-        </div>
-        <div class="type-filter-bar">
-          <span class="type-filter-label" id="notaFilterLabel">Notas en taza</span>
-          <div class="type-chips" role="group" aria-labelledby="notaFilterLabel">
-            <button type="button" class="type-chip" data-nota="" aria-pressed="true">Todas las notas</button>
-            <button type="button" class="type-chip" data-nota="dulces" aria-pressed="false">Dulces</button>
-            <button type="button" class="type-chip" data-nota="frutales" aria-pressed="false">Frutales</button>
-            <button type="button" class="type-chip" data-nota="florales" aria-pressed="false">Florales</button>
-          </div>
-        </div>
-        <details class="type-info">
-          <summary>¿Qué son las notas en taza? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <div class="type-info-panel">
-            <p class="type-info-intro">Son los aromas y sabores que el café recuerda al probarlo. En esta colección encontrarás notas dulces como miel o panela, frutales como durazno o arándano, y florales como jazmín. Un mismo café puede reunir varias.</p>
-          </div>
-        </details>
-        <p class="type-filter-status" id="coffeeTypesStatus" role="status" hidden><span id="coffeeTypesStatusText"></span></p>
-      </div>
+    <p class="type-filter-status" id="coffeeTypesStatus" role="status" hidden><span id="coffeeTypesStatusText"></span></p>
     </div>
     <section class="cv" id="coffeeShowcase" aria-label="Vitrina de cafés"></section>
     <div class="coffee-grid reveal" id="coffeeGrid">
@@ -413,7 +383,7 @@
       </details>
       <details class="faq-item" name="faq">
         <summary><h3>¿Qué colecciones tienen?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
-        <p>Dos: Esencia Árida, en bolsas, y Oasis Experimental, en frascos.</p>
+        <p>Dos: Línea Desierto, en bolsas, y Línea Oasis, en frascos.</p>
       </details>
       <details class="faq-item" name="faq">
         <summary><h3>¿Qué son las notas en taza?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
@@ -421,7 +391,7 @@
       </details>
       <details class="faq-item" name="faq">
         <summary><h3>¿En qué formatos viene?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
-        <p>Las bolsas de Esencia Árida vienen en 125 g, 250 g y 1 kg, y también en cápsulas. Los cafés de Oasis Experimental vienen en frasco.</p>
+        <p>Las bolsas de Línea Desierto vienen en 125 g, 250 g y 1 kg, y también en cápsulas. Los cafés de Línea Oasis vienen en frasco.</p>
       </details>
       <details class="faq-item" name="faq">
         <summary><h3>¿Cómo hago un pedido?</h3><span class="faq-mas" aria-hidden="true"></span></summary>
@@ -483,7 +453,7 @@
         <h2 class="footer-col-title">Sitio</h2>
         <a href="#top">Inicio</a>
         <a href="#nosotros">Nuestro origen</a>
-        <a href="#coffeeTypes">Nuestros cafés</a>
+        <a href="#coffeeShowcase">Nuestros cafés</a>
         <a href="#roastStage">El tueste</a>
         <a href="#preguntas">Preguntas frecuentes</a>
         <a href="#especial">Pide tu muestra</a>
@@ -531,7 +501,7 @@
     </div>
   </div>
 </footer>
-<script src="main.js?v=202611280700" defer></script>
+<script src="main.js?v=202611281000" defer></script>
 <script src="cookies.js?v=202611270100" defer></script>
 <script src="desert-scene.js?v=202611260100" defer></script>
 <script src="desert-life.js?v=202610231500" defer></script>
@@ -543,8 +513,8 @@
    primer pintado. async=false mantiene el orden de la lista. */
 (function(){
   var tarde = [
-    'roast-experience.js?v=202611280900',
-    'vitrina-cafes.js?v=202611280900',
+    'roast-experience.js?v=202611281000',
+    'vitrina-cafes.js?v=202611281000',
     'menu-destellos.js?v=202611280100',
     'roast-carousel.js?v=202610201300',
     'tueste-curva.js?v=202611270200',
